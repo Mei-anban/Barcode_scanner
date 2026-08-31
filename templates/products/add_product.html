@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Add Product</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+
+            font-family:
+                Arial,
+                sans-serif;
+
+            background:
+                #f1f5f9;
+
+            color:
+                #172033;
+        }
+
+        .navbar {
+            height: 70px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #111827,
+                    #1f2937
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding:
+                0 32px;
+
+            color: white;
+        }
+
+        .brand {
+            font-size: 20px;
+
+            font-weight: 700;
+        }
+
+        .back-btn {
+            color: white;
+
+            text-decoration: none;
+
+            padding:
+                10px 18px;
+
+            border:
+                1px solid
+                rgba(255,255,255,0.2);
+
+            border-radius:
+                9px;
+        }
+
+        .container {
+            width:
+                min(850px, 94%);
+
+            margin:
+                35px auto;
+        }
+
+        .card {
+            background: white;
+
+            padding: 30px;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 8px 30px
+                rgba(15,23,42,0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+
+            margin-bottom: 28px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding:
+                12px 15px;
+
+            border-radius:
+                9px;
+
+            background:
+                #fee2e2;
+
+            color:
+                #991b1b;
+        }
+
+        .form-grid {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 20px;
+        }
+
+        .form-group {
+            display:
+                flex;
+
+            flex-direction:
+                column;
+
+            gap: 7px;
+        }
+
+        .full {
+            grid-column:
+                1 / -1;
+        }
+
+        label {
+            font-weight:
+                700;
+
+            font-size:
+                14px;
+
+            color:
+                #334155;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+
+            padding:
+                12px 13px;
+
+            border:
+                1px solid
+                #dbe1e8;
+
+            border-radius:
+                9px;
+
+            outline: none;
+
+            font-size:
+                14px;
+
+            transition:
+                border 0.2s,
+                box-shadow 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color:
+                #6366f1;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(99,102,241,0.1);
+        }
+
+        textarea {
+            min-height:
+                120px;
+
+            resize:
+                vertical;
+        }
+
+        .info-box {
+            grid-column:
+                1 / -1;
+
+            padding:
+                15px;
+
+            background:
+                #eef2ff;
+
+            color:
+                #3730a3;
+
+            border-radius:
+                10px;
+
+            font-size:
+                13px;
+
+            line-height:
+                1.6;
+        }
+
+        .submit-btn {
+            margin-top:
+                25px;
+
+            border: 0;
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #7c3aed
+                );
+
+            padding:
+                13px 25px;
+
+            border-radius:
+                10px;
+
+            font-size:
+                15px;
+
+            font-weight:
+                700;
+
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            opacity:
+                0.9;
+        }
+
+        @media(max-width:700px) {
+
+            .form-grid {
+                grid-template-columns:
+                    1fr;
+            }
+
+            .full {
+                grid-column:
+                    auto;
+            }
+
+            .info-box {
+                grid-column:
+                    auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <nav class="navbar">
+
+        <div class="brand">
+            Product Barcode System
+        </div>
+
+        <a
+            href="{% url 'products:main' %}"
+            class="back-btn"
+        >
+            ← Dashboard
+        </a>
+
+    </nav>
+
+
+    <div class="container">
+
+        <div class="card">
+
+            <h1>
+                Add Product
+            </h1>
+
+            <div class="subtitle">
+                Create a product and automatically generate its Code128 barcode.
+            </div>
+
+
+            {% if messages %}
+
+                <div class="messages">
+
+                    {% for message in messages %}
+
+                        <div class="message">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                {% csrf_token %}
+
+
+                <div class="form-grid">
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Product Code *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="product_code"
+                            placeholder="Example: PROD1001"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Product Name *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Example: Apple"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Category
+                        </label>
+
+                        <input
+                            type="text"
+                            name="category"
+                            placeholder="Example: Fruits"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Brand
+                        </label>
+
+                        <input
+                            type="text"
+                            name="brand"
+                            placeholder="Example: ABC"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Price *
+                        </label>
+
+                        <input
+                            type="number"
+                            name="price"
+                            step="0.01"
+                            min="0"
+                            placeholder="120"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            min="0"
+                            value="0"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label>
+                            Product Image
+                        </label>
+
+                        <input
+                            type="file"
+                            name="image"
+                            accept="image/*"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label>
+                            Description
+                        </label>
+
+                        <textarea
+                            name="description"
+                            placeholder="Enter product description..."
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="info-box">
+
+                        <strong>
+                            Barcode generation:
+                        </strong>
+
+                        The Product Code will automatically become
+                        the barcode value.
+
+                        For example:
+
+                        <strong>PROD1001</strong>
+
+                        will generate a Code128 PNG and save it
+                        inside
+
+                        <strong>
+                            media/barcodes/PROD1001.png
+                        </strong>.
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                >
+                    Create Product & Generate Barcode
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

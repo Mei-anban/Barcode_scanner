@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Product Barcode System</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+            font-family:
+                Inter,
+                Arial,
+                sans-serif;
+
+            background: #eef2f7;
+
+            color: #172033;
+
+            min-height: 100vh;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+            height: 70px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #111827,
+                    #1f2937
+                );
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 30px;
+
+            box-shadow:
+                0 4px 18px
+                rgba(0, 0, 0, 0.12);
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 100;
+        }
+
+
+        .brand {
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            font-size: 21px;
+
+            font-weight: 800;
+        }
+
+
+        .brand-icon {
+            width: 40px;
+
+            height: 40px;
+
+            border-radius: 11px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #8b5cf6
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 22px;
+        }
+
+
+        .add-btn {
+            text-decoration: none;
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #7c3aed
+                );
+
+            padding:
+                11px 20px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .add-btn:hover {
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 8px 20px
+                rgba(99, 102, 241, 0.35);
+        }
+
+
+        /* =====================================================
+           MAIN DASHBOARD
+        ===================================================== */
+
+        .dashboard {
+            display: grid;
+
+            grid-template-columns:
+                40% 60%;
+
+            min-height:
+                calc(100vh - 70px);
+
+            gap: 20px;
+
+            padding: 20px;
+        }
+
+
+        .left-panel {
+            min-width: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 18px;
+        }
+
+
+        .right-panel {
+            min-width: 0;
+        }
+
+
+        /* =====================================================
+           COMMON CARD
+        ===================================================== */
+
+        .panel-card,
+        .barcode-card {
+            background: white;
+
+            border:
+                1px solid #e2e8f0;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 6px 25px
+                rgba(15, 23, 42, 0.07);
+        }
+
+
+        /* =====================================================
+           PRODUCT LIST
+        ===================================================== */
+
+        .products-card {
+            overflow: hidden;
+        }
+
+
+        .products-header {
+            padding:
+                20px 22px;
+
+            border-bottom:
+                1px solid #edf0f4;
+        }
+
+
+        .products-header h2 {
+            font-size: 19px;
+
+            margin-bottom: 5px;
+
+            color: #1e293b;
+        }
+
+
+        .products-header p {
+            font-size: 13px;
+
+            color: #64748b;
+        }
+
+
+        .product-list {
+            padding: 15px;
+
+            max-height:
+                calc(100vh - 220px);
+
+            overflow-y: auto;
+        }
+
+
+        .product-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+
+        .product-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+
+            border-radius: 10px;
+        }
+
+
+        .product-item {
+            width: 100%;
+
+            border:
+                1px solid #e2e8f0;
+
+            background: white;
+
+            border-radius: 14px;
+
+            padding: 12px;
+
+            margin-bottom: 11px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+
+            cursor: pointer;
+
+            text-align: left;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease,
+                background 0.2s ease;
+        }
+
+
+        .product-item:last-child {
+            margin-bottom: 0;
+        }
+
+
+        .product-item:hover {
+            transform:
+                translateY(-2px);
+
+            border-color:
+                #a5b4fc;
+
+            box-shadow:
+                0 8px 20px
+                rgba(79, 70, 229, 0.10);
+        }
+
+
+        .product-item.selected {
+            border-color:
+                #6366f1;
+
+            background:
+                #eef2ff;
+
+            box-shadow:
+                0 6px 18px
+                rgba(99, 102, 241, 0.15);
+        }
+
+
+        .product-thumb {
+            width: 64px;
+
+            height: 64px;
+
+            border-radius: 12px;
+
+            object-fit: cover;
+
+            background: #f1f5f9;
+
+            flex-shrink: 0;
+        }
+
+
+        .product-placeholder {
+            width: 64px;
+
+            height: 64px;
+
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #e2e8f0,
+                    #f8fafc
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 25px;
+
+            flex-shrink: 0;
+        }
+
+
+        .product-info {
+            min-width: 0;
+        }
+
+
+        .product-name {
+            font-size: 16px;
+
+            font-weight: 700;
+
+            color: #1e293b;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            margin-bottom: 7px;
+        }
+
+
+        .product-price {
+            font-size: 15px;
+
+            color: #4f46e5;
+
+            font-weight: 800;
+        }
+
+
+        /* =====================================================
+           SCANNED PRODUCT DETAILS
+        ===================================================== */
+
+        .details-card {
+            padding: 22px;
+        }
+
+
+        .details-title {
+            font-size: 16px;
+
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1px;
+
+            color: #334e68;
+
+            margin-bottom: 20px;
+        }
+
+
+        /*
+        IMPORTANT:
+        This area is hidden initially.
+        JavaScript displays it ONLY after a successful scan.
+        */
+
+
+        #detailsContent {
+            display: none;
+        }
+
+
+        #noDetails {
+            display: block;
+        }
+
+
+        .detail-layout {
+            display: flex;
+
+            gap: 22px;
+
+            align-items: flex-start;
+        }
+
+
+        .detail-image {
+            width: 145px;
+
+            height: 145px;
+
+            border-radius: 15px;
+
+            object-fit: cover;
+
+            background: #f1f5f9;
+
+            flex-shrink: 0;
+        }
+
+
+        .detail-placeholder {
+            width: 145px;
+
+            height: 145px;
+
+            border-radius: 15px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #e2e8f0,
+                    #f8fafc
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 45px;
+
+            flex-shrink: 0;
+        }
+
+
+        .detail-info {
+            flex: 1;
+
+            display: grid;
+
+            grid-template-columns:
+                140px 1fr;
+
+            column-gap: 15px;
+
+            row-gap: 10px;
+
+            font-size: 14px;
+
+            min-width: 0;
+        }
+
+
+        .detail-label {
+            color: #64748b;
+
+            font-weight: 700;
+        }
+
+
+        .detail-value {
+            color: #111827;
+
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+
+        .description {
+            grid-column:
+                1 / -1;
+
+            border-top:
+                1px solid #e2e8f0;
+
+            padding-top: 14px;
+
+            margin-top: 5px;
+
+            color: #64748b;
+
+            line-height: 1.6;
+
+            font-weight: 500;
+        }
+
+
+        /* =====================================================
+           NO SCANNED PRODUCT
+        ===================================================== */
+
+        .empty-state {
+            text-align: center;
+
+            color: #64748b;
+
+            padding:
+                25px 15px;
+        }
+
+
+        .empty-icon {
+            font-size: 38px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .empty-state p {
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           RIGHT BARCODE CARD
+        ===================================================== */
+
+        .barcode-card {
+            min-height:
+                calc(100vh - 110px);
+
+            padding: 40px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            text-align: center;
+        }
+
+
+        .selected-label {
+            color: #64748b;
+
+            font-size: 13px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.3px;
+
+            font-weight: 800;
+
+            margin-bottom: 13px;
+        }
+
+
+        .selected-name {
+            font-size: 30px;
+
+            font-weight: 800;
+
+            color: #111827;
+
+            margin-bottom: 28px;
+        }
+
+
+        .barcode-wrapper {
+            width:
+                min(680px, 100%);
+
+            min-height: 220px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: white;
+
+            border:
+                1px solid #e2e8f0;
+
+            border-radius: 16px;
+
+            padding: 25px;
+
+            box-shadow:
+                inset 0 0 30px
+                rgba(15, 23, 42, 0.025);
+        }
+
+
+        .barcode-image {
+            display: block;
+
+            max-width: 100%;
+
+            width: auto;
+
+            max-height: 190px;
+
+            object-fit: contain;
+        }
+
+
+        .barcode-code {
+            margin-top: 20px;
+
+            font-size: 18px;
+
+            font-weight: 900;
+
+            letter-spacing: 2px;
+
+            color: #334155;
+        }
+
+
+        .scanner-hint {
+            margin-top: 25px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+
+        .scanner-dot {
+            width: 10px;
+
+            height: 10px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 0 5px
+                rgba(34, 197, 94, 0.12);
+
+            animation:
+                scannerPulse 1.8s infinite;
+        }
+
+
+        @keyframes scannerPulse {
+
+            0% {
+                box-shadow:
+                    0 0 0 0
+                    rgba(34, 197, 94, 0.35);
+            }
+
+            70% {
+                box-shadow:
+                    0 0 0 7px
+                    rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow:
+                    0 0 0 0
+                    rgba(34, 197, 94, 0);
+            }
+        }
+
+
+        /* =====================================================
+           HIDDEN SCANNER INPUT
+        ===================================================== */
+
+        #scannerInput {
+            position: fixed;
+
+            width: 1px;
+
+            height: 1px;
+
+            left: -100px;
+
+            top: -100px;
+
+            opacity: 0;
+
+            pointer-events: none;
+
+            border: 0;
+
+            outline: none;
+        }
+
+
+        /* =====================================================
+           STATUS MESSAGE
+        ===================================================== */
+
+        .status {
+            position: fixed;
+
+            right: 25px;
+
+            bottom: 25px;
+
+            padding:
+                13px 19px;
+
+            border-radius: 10px;
+
+            color: white;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            opacity: 0;
+
+            pointer-events: none;
+
+            transform:
+                translateY(15px);
+
+            transition:
+                opacity 0.25s ease,
+                transform 0.25s ease;
+
+            z-index: 9999;
+        }
+
+
+        .status.show {
+            opacity: 1;
+
+            transform:
+                translateY(0);
+        }
+
+
+        .status.success {
+            background: #16a34a;
+
+            box-shadow:
+                0 8px 20px
+                rgba(22, 163, 74, 0.25);
+        }
+
+
+        .status.error {
+            background: #dc2626;
+
+            box-shadow:
+                0 8px 20px
+                rgba(220, 38, 38, 0.25);
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 1000px) {
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+
+            .product-list {
+                max-height: 450px;
+            }
+
+
+            .barcode-card {
+                min-height: 600px;
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding:
+                    0 15px;
+            }
+
+
+            .brand {
+                font-size: 16px;
+            }
+
+
+            .brand-icon {
+                width: 34px;
+
+                height: 34px;
+            }
+
+
+            .add-btn {
+                padding:
+                    9px 13px;
+
+                font-size: 12px;
+            }
+
+
+            .dashboard {
+                padding: 12px;
+
+                gap: 12px;
+            }
+
+
+            .detail-layout {
+                flex-direction: column;
+            }
+
+
+            .detail-info {
+                grid-template-columns:
+                    110px 1fr;
+            }
+
+
+            .barcode-card {
+                padding:
+                    25px 15px;
+            }
+
+
+            .selected-name {
+                font-size: 24px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="navbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            ▦
+        </div>
+
+        <span>
+            Product Barcode System
+        </span>
+
+    </div>
+
+
+    <a
+        href="{% url 'products:add_product' %}"
+        class="add-btn"
+    >
+        + Add Product
+    </a>
+
+</nav>
+
+
+
+<!-- =====================================================
+     HIDDEN CSRF TOKEN
+
+     This is invisible and only exists so JavaScript
+     can send a valid CSRF token to Django.
+===================================================== -->
+
+<form style="display:none;">
+
+    {% csrf_token %}
+
+</form>
+
+
+
+<!-- =====================================================
+     MAIN DASHBOARD
+===================================================== -->
+
+<main class="dashboard">
+
+
+    <!-- =================================================
+         LEFT SIDE
+    ================================================== -->
+
+    <section class="left-panel">
+
+
+        <!-- =============================================
+             PRODUCT LIST
+        ============================================== -->
+
+        <div class="panel-card products-card">
+
+
+            <div class="products-header">
+
+                <h2>
+                    Products
+                </h2>
+
+                <p>
+                    Select a product to view its barcode
+                </p>
+
+            </div>
+
+
+
+            <div class="product-list">
+
+
+                {% for product in products %}
+
+
+                    <button
+                        type="button"
+                        class="product-item"
+                        data-product-id="{{ product.id }}"
+                        data-product-code="{{ product.product_code }}"
+                        data-barcode="{{ product.barcode }}"
+                        data-name="{{ product.name }}"
+                        data-category="{{ product.category }}"
+                        data-brand="{{ product.brand }}"
+                        data-price="{{ product.price }}"
+                        data-quantity="{{ product.quantity }}"
+                        data-description="{{ product.description }}"
+                        data-image="{% if product.image %}{{ product.image.url }}{% endif %}"
+                        data-barcode-image="{% if product.barcode_image %}{{ product.barcode_image.url }}{% endif %}"
+                        onclick="selectProductFromCard(this)"
+                    >
+
+
+                        {% if product.image %}
+
+                            <img
+                                src="{{ product.image.url }}"
+                                class="product-thumb"
+                                alt="{{ product.name }}"
+                            >
+
+                        {% else %}
+
+                            <div class="product-placeholder">
+                                📦
+                            </div>
+
+                        {% endif %}
+
+
+
+                        <div class="product-info">
+
+                            <div class="product-name">
+                                {{ product.name }}
+                            </div>
+
+                            <div class="product-price">
+                                ₹{{ product.price }}
+                            </div>
+
+                        </div>
+
+
+                    </button>
+
+
+                {% empty %}
+
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            📦
+                        </div>
+
+                        <p>
+                            No products available.
+                        </p>
+
+                    </div>
+
+
+                {% endfor %}
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =============================================
+             SCANNED PRODUCT DETAILS
+             
+             IMPORTANT:
+             Hidden until a barcode is actually scanned.
+        ============================================== -->
+
+        <div class="panel-card details-card">
+
+
+            <div class="details-title">
+                Scanned Product Details
+            </div>
+
+
+
+            <!-- =========================================
+                 DETAILS - HIDDEN INITIALLY
+            ========================================== -->
+
+            <div
+                id="detailsContent"
+                style="display: none;"
+            >
+
+                <div class="detail-layout">
+
+
+                    <!-- PRODUCT IMAGE -->
+
+                    <div id="detailImageContainer">
+
+                        <div
+                            id="detailImagePlaceholder"
+                            class="detail-placeholder"
+                        >
+                            📦
+                        </div>
+
+
+                        <img
+                            id="detailImage"
+                            class="detail-image"
+                            alt="Product"
+                            style="display: none;"
+                        >
+
+                    </div>
+
+
+
+                    <!-- PRODUCT INFORMATION -->
+
+                    <div class="detail-info">
+
+
+                        <div class="detail-label">
+                            Product
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailName"
+                        >
+                        </div>
+
+
+
+                        <div class="detail-label">
+                            Product Code
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailProductCode"
+                        >
+                        </div>
+
+
+
+                        <div class="detail-label">
+                            Barcode
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailBarcode"
+                        >
+                        </div>
+
+
+
+                        <div class="detail-label">
+                            Category
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailCategory"
+                        >
+                        </div>
+
+
+
+                        <div class="detail-label">
+                            Brand
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailBrand"
+                        >
+                        </div>
+
+
+
+                        <div class="detail-label">
+                            Price
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailPrice"
+                        >
+                        </div>
+
+
+
+                        <div class="detail-label">
+                            Quantity
+                        </div>
+
+                        <div
+                            class="detail-value"
+                            id="detailQuantity"
+                        >
+                        </div>
+
+
+
+                        <div
+                            class="description"
+                            id="detailDescription"
+                        >
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================================
+                 INITIAL STATE
+
+                 This is visible until barcode scan.
+            ========================================== -->
+
+            <div
+                id="noDetails"
+                class="empty-state"
+            >
+
+                <div class="empty-icon">
+                    🔎
+                </div>
+
+                <p>
+                    Scan a product barcode to view complete details.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         RIGHT SIDE
+    ================================================== -->
+
+    <section class="right-panel">
+
+
+        <div class="barcode-card">
+
+
+            <div class="selected-label">
+                Selected Product
+            </div>
+
+
+
+            <!-- Initially no product selected -->
+
+            <div
+                class="selected-name"
+                id="selectedName"
+            >
+                No Product Selected
+            </div>
+
+
+
+            <!-- =========================================
+                 BARCODE AREA
+                 
+                 Initially empty.
+                 Clicking product fills this area.
+            ========================================== -->
+
+            <div class="barcode-wrapper">
+
+
+                <div
+                    id="barcodeEmpty"
+                    class="empty-state"
+                >
+
+                    <div class="empty-icon">
+                        ▦
+                    </div>
+
+                    <p>
+                        Select a product to display its barcode.
+                    </p>
+
+                </div>
+
+
+                <img
+                    id="barcodeImage"
+                    class="barcode-image"
+                    alt="Product Barcode"
+                    style="display: none;"
+                >
+
+
+            </div>
+
+
+
+            <!-- Barcode value -->
+
+            <div
+                class="barcode-code"
+                id="barcodeCode"
+            >
+            </div>
+
+
+
+            <!-- Scanner status -->
+
+            <div class="scanner-hint">
+
+                <span class="scanner-dot"></span>
+
+                <span>
+                    HPRT scanner ready
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+
+<!-- =====================================================
+     HIDDEN HPRT SCANNER INPUT
+
+     HPRT behaves like a keyboard.
+     Nothing is visible to the user.
+===================================================== -->
+
+<input
+    type="text"
+    id="scannerInput"
+    autocomplete="off"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+
+
+<!-- =====================================================
+     STATUS MESSAGE
+===================================================== -->
+
+<div
+    id="status"
+    class="status"
+>
+</div>
+
+
+
+<script>
+
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const scannerInput =
+    document.getElementById(
+        "scannerInput"
+    );
+
+
+const statusElement =
+    document.getElementById(
+        "status"
+    );
+
+
+
+/* =====================================================
+   CSRF TOKEN
+===================================================== */
+
+const csrfToken =
+    document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+
+
+/* =====================================================
+   STATUS MESSAGE
+===================================================== */
+
+function showStatus(
+    message,
+    type = "success"
+) {
+
+    statusElement.textContent =
+        message;
+
+    statusElement.className =
+        "status show " + type;
+
+
+    setTimeout(
+        function() {
+
+            statusElement.className =
+                "status";
+
+        },
+        2500
+    );
+
+}
+
+
+
+/* =====================================================
+   CLICK PRODUCT CARD
+
+   IMPORTANT:
+
+   Clicking product:
+       - selects product
+       - shows barcode
+       - DOES NOT show details
+
+   Details appear ONLY after scanner lookup.
+===================================================== */
+
+function selectProductFromCard(card) {
+
+
+    const product = {
+
+        id:
+            card.dataset.productId,
+
+        product_code:
+            card.dataset.productCode,
+
+        barcode:
+            card.dataset.barcode,
+
+        name:
+            card.dataset.name,
+
+        category:
+            card.dataset.category,
+
+        brand:
+            card.dataset.brand,
+
+        price:
+            card.dataset.price,
+
+        quantity:
+            card.dataset.quantity,
+
+        description:
+            card.dataset.description,
+
+        image:
+            card.dataset.image,
+
+        barcode_image:
+            card.dataset.barcodeImage
+
+    };
+
+
+    /*
+    false = this came from a CLICK,
+    therefore don't show product details.
+    */
+
+    updateSelectedProduct(
+        product,
+        false
+    );
+
+}
+
+
+
+/* =====================================================
+   UPDATE SELECTED PRODUCT
+
+   showDetails = false
+       → click product
+       → barcode only
+
+   showDetails = true
+       → barcode scanner
+       → barcode + complete details
+===================================================== */
+
+function updateSelectedProduct(
+    product,
+    showDetails = false
+) {
+
+
+    /* =================================================
+       HIGHLIGHT SELECTED PRODUCT
+    ================================================= */
+
+    document
+        .querySelectorAll(
+            ".product-item"
+        )
+        .forEach(
+            function(card) {
+
+                card.classList.remove(
+                    "selected"
+                );
+
+            }
+        );
+
+
+    const selectedCard =
+        document.querySelector(
+            `.product-item[data-product-id="${CSS.escape(String(product.id))}"]`
+        );
+
+
+    if (selectedCard) {
+
+        selectedCard.classList.add(
+            "selected"
+        );
+
+    }
+
+
+
+    /* =================================================
+       RIGHT SIDE PRODUCT NAME
+    ================================================= */
+
+    document.getElementById(
+        "selectedName"
+    ).textContent =
+        product.name;
+
+
+
+    /* =================================================
+       RIGHT SIDE BARCODE VALUE
+    ================================================= */
+
+    document.getElementById(
+        "barcodeCode"
+    ).textContent =
+        product.barcode;
+
+
+
+    /* =================================================
+       RIGHT SIDE ACTUAL BARCODE IMAGE
+    ================================================= */
+
+    const barcodeImage =
+        document.getElementById(
+            "barcodeImage"
+        );
+
+
+    const barcodeEmpty =
+        document.getElementById(
+            "barcodeEmpty"
+        );
+
+
+    if (product.barcode_image) {
+
+        barcodeImage.src =
+            product.barcode_image;
+
+        barcodeImage.style.display =
+            "block";
+
+        barcodeEmpty.style.display =
+            "none";
+
+    } else {
+
+        barcodeImage.removeAttribute(
+            "src"
+        );
+
+        barcodeImage.style.display =
+            "none";
+
+        barcodeEmpty.style.display =
+            "block";
+
+        barcodeEmpty.innerHTML = `
+            <div class="empty-icon">⚠️</div>
+            <p>Barcode image not available.</p>
+        `;
+
+    }
+
+
+
+    /* =================================================
+       PRODUCT DETAILS
+
+       ONLY DISPLAY WHEN:
+       showDetails === true
+
+       Scanner sets true.
+       Product click sets false.
+    ================================================= */
+
+    const detailsContent =
+        document.getElementById(
+            "detailsContent"
+        );
+
+
+    const noDetails =
+        document.getElementById(
+            "noDetails"
+        );
+
+
+    if (showDetails === true) {
+
+
+        /*
+        Show complete product details
+        */
+
+        detailsContent.style.display =
+            "block";
+
+        noDetails.style.display =
+            "none";
+
+
+        document.getElementById(
+            "detailName"
+        ).textContent =
+            product.name;
+
+
+        document.getElementById(
+            "detailProductCode"
+        ).textContent =
+            product.product_code;
+
+
+        document.getElementById(
+            "detailBarcode"
+        ).textContent =
+            product.barcode;
+
+
+        document.getElementById(
+            "detailCategory"
+        ).textContent =
+            product.category ||
+            "-";
+
+
+        document.getElementById(
+            "detailBrand"
+        ).textContent =
+            product.brand ||
+            "-";
+
+
+        document.getElementById(
+            "detailPrice"
+        ).textContent =
+            "₹" + product.price;
+
+
+        document.getElementById(
+            "detailQuantity"
+        ).textContent =
+            product.quantity;
+
+
+        document.getElementById(
+            "detailDescription"
+        ).textContent =
+            product.description ||
+            "No description available.";
+
+
+
+        /* =============================================
+           PRODUCT IMAGE
+        ============================================== */
+
+        const detailImage =
+            document.getElementById(
+                "detailImage"
+            );
+
+
+        const detailImagePlaceholder =
+            document.getElementById(
+                "detailImagePlaceholder"
+            );
+
+
+        if (product.image) {
+
+            detailImage.src =
+                product.image;
+
+            detailImage.style.display =
+                "block";
+
+            detailImagePlaceholder.style.display =
+                "none";
+
+        } else {
+
+            detailImage.removeAttribute(
+                "src"
+            );
+
+            detailImage.style.display =
+                "none";
+
+            detailImagePlaceholder.style.display =
+                "flex";
+
+        }
+
+
+    } else {
+
+
+        /*
+        Product was clicked manually.
+
+        Hide complete details.
+        */
+
+        detailsContent.style.display =
+            "none";
+
+        noDetails.style.display =
+            "block";
+
+    }
+
+}
+
+
+
+/* =====================================================
+   HPRT SCANNER KEYBOARD INPUT
+===================================================== */
+
+scannerInput.addEventListener(
+    "keydown",
+    function(event) {
+
+
+        /*
+        HPRT scanner normally sends:
+
+            PROD1001
+
+        followed by:
+
+            ENTER
+        */
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+
+            const scannedBarcode =
+                scannerInput.value.trim();
+
+
+            if (scannedBarcode.length > 0) {
+
+                processBarcode(
+                    scannedBarcode
+                );
+
+            }
+
+
+            /*
+            Clear scanner input
+            */
+
+            scannerInput.value = "";
+
+        }
+
+    }
+);
+
+
+
+/* =====================================================
+   PROCESS SCANNED BARCODE
+===================================================== */
+
+async function processBarcode(
+    barcode
+) {
+
+
+    try {
+
+
+        showStatus(
+            "Searching product...",
+            "success"
+        );
+
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "barcode",
+            barcode
+        );
+
+
+        /*
+        Send scanner value to Django.
+        */
+
+        const response =
+            await fetch(
+                "{% url 'products:scan_product' %}",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "X-CSRFToken":
+                            csrfToken,
+
+                        "X-Requested-With":
+                            "XMLHttpRequest"
+
+                    },
+
+                    body:
+                        formData
+
+                }
+            );
+
+
+
+        const data =
+            await response.json();
+
+
+
+        /* =================================================
+           PRODUCT FOUND
+        ================================================= */
+
+        if (
+            response.ok &&
+            data.success
+        ) {
+
+
+            /*
+            TRUE is extremely important here.
+
+            This tells updateSelectedProduct():
+
+                This product came from scanner.
+
+            Therefore:
+                SHOW COMPLETE DETAILS
+            */
+
+            updateSelectedProduct(
+                data.product,
+                true
+            );
+
+
+            showStatus(
+                "Product Found",
+                "success"
+            );
+
+
+        } else {
+
+
+            /*
+            Product doesn't exist.
+            */
+
+            showStatus(
+                "Product Not Found",
+                "error"
+            );
+
+        }
+
+
+    } catch (error) {
+
+
+        console.error(
+            "Scanner Error:",
+            error
+        );
+
+
+        showStatus(
+            "Scanner connection error",
+            "error"
+        );
+
+
+    } finally {
+
+
+        /*
+        Always return focus to scanner.
+        */
+
+        focusScanner();
+
+    }
+
+}
+
+
+
+/* =====================================================
+   KEEP SCANNER FOCUSED
+===================================================== */
+
+function focusScanner() {
+
+    scannerInput.focus({
+        preventScroll: true
+    });
+
+}
+
+
+
+/* =====================================================
+   PAGE LOAD
+===================================================== */
+
+window.addEventListener(
+    "load",
+    function() {
+
+        focusScanner();
+
+    }
+);
+
+
+
+/* =====================================================
+   WINDOW FOCUS
+===================================================== */
+
+window.addEventListener(
+    "focus",
+    function() {
+
+        setTimeout(
+            focusScanner,
+            50
+        );
+
+    }
+);
+
+
+
+/* =====================================================
+   CLICK ANYWHERE
+
+   After clicking a product, scanner gets focus again.
+===================================================== */
+
+document.addEventListener(
+    "click",
+    function() {
+
+        setTimeout(
+            focusScanner,
+            100
+        );
+
+    }
+);
+
+
+
+/* =====================================================
+   INITIAL SCANNER FOCUS
+===================================================== */
+
+focusScanner();
+
+
+</script>
+
+
+</body>
+
+</html>
